@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grok Oregon Trail • Gentle Pioneer Adventure</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600&display=swap');
+        
+        :root {
+            --prairie: #f4e9d8;
+            --sage: #8b9a6e;
+            --warm: #d97757;
+        }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .heading-serif {
+            font-family: 'Playfair Display', Georgia, serif;
+            letter-spacing: -0.02em;
+        }
+
+        .trail-bg {
+            background: linear-gradient(180deg, #f4e9d8 0%, #e8d9c0 100%);
+        }
+
+        .wagon-card {
+            background: white;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        .status-card {
+            transition: transform 0.2s ease;
+        }
+        .status-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .event-log {
+            scrollbar-width: thin;
+            scrollbar-color: #d1d5db #f9fafb;
+        }
+
+        .pioneer-btn {
+            transition: all 0.2s ease;
+        }
+        .pioneer-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        .trail-text {
+            color: #5c4636;
+        }
+    </style>
+</head>
+<body class="bg-[#f4e9d8] text-[#5c4636]">
+    <!-- Header -->
+    <header class="bg-white border-b border-[#d4c3a8]">
+        <div class="max-w-5xl mx-auto px-6 py-5 flex items-center justify-between">
+            <div class="flex items-center gap-x-3">
+                <div class="w-11 h-11 bg-[#8b9a6e] rounded-2xl flex items-center justify-center">
+                    <i class="fa-solid fa-wagon text-white text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="heading-serif text-3xl font-bold tracking-tight">Grok Oregon Trail</h1>
+                    <p class="text-sm text-[#8b9a6e] -mt-1">A Gentle Pioneer Adventure</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-x-2 text-sm">
+                <div class="px-3 py-1.5 bg-[#f4e9d8] rounded-full flex items-center gap-x-2">
+                    <i class="fa-solid fa-heart text-[#d97757]"></i>
+                    <span class="font-medium">Gentle Mode</span>
+                </div>
+                <button onclick="resetGame()" 
+                        class="px-4 py-2 text-sm font-medium text-[#5c4636] hover:bg-white rounded-2xl flex items-center gap-x-2 border border-[#d4c3a8]">
+                    <i class="fa-solid fa-redo"></i>
+                    <span>Restart Journey</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-5xl mx-auto px-6 py-8">
+        
+        <!-- Title / Start Screen -->
+        <div id="start-screen" class="text-center max-w-2xl mx-auto">
+            <div class="mb-8">
+                <div class="inline-flex items-center gap-x-2 px-4 py-1.5 bg-white rounded-full text-sm font-medium mb-6 shadow-sm">
+                    <i class="fa-solid fa-globe text-[#8b9a6e]"></i>
+                    <span>1848 • Missouri to Oregon</span>
+                </div>
+                
+                <h2 class="heading-serif text-6xl font-bold tracking-tighter mb-4">Your Gentle<br>Pioneer Journey</h2>
+                <p class="text-xl text-[#8b9a6e] max-w-md mx-auto">Travel the Oregon Trail with care, wisdom, and heart.<br>Make thoughtful choices. Learn together. Arrive safely.</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="startNewGame()" 
+                        class="pioneer-btn px-10 py-4 bg-[#5c4636] hover:bg-[#3f2f24] text-white text-lg font-semibold rounded-3xl flex items-center justify-center gap-x-3 shadow-lg">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Begin Your Adventure</span>
+                </button>
+                
+                <button onclick="showHowToPlay()" 
+                        class="pioneer-btn px-8 py-4 bg-white hover:bg-[#f8f1e3] text-[#5c4636] font-semibold rounded-3xl flex items-center justify-center gap-x-3 border border-[#d4c3a8]">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>How to Play</span>
+                </button>
+            </div>
+            
+            <p class="mt-8 text-sm text-[#a38b6f]">Built with love by Melinda & Grok • Inspired by the classic</p>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="hidden">
+            
+            <!-- Progress Bar -->
+            <div class="mb-8">
+                <div class="flex justify-between items-end mb-2 px-1">
+                    <div>
+                        <div class="text-sm font-medium text-[#8b9a6e]">Journey Progress</div>
+                        <div id="progress-text" class="font-semibold text-2xl">Day 1 • 0 miles</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm text-[#8b9a6e]">Next Landmark</div>
+                        <div id="next-landmark" class="font-semibold">Independence Rock</div>
+                    </div>
+                </div>
+                <div class="h-3 bg-white rounded-full overflow-hidden border border-[#d4c3a8]">
+                    <div id="progress-bar" class="h-3 bg-gradient-to-r from-[#8b9a6e] to-[#d97757] transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Status Dashboard -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="wagon-card rounded-3xl p-6 border border-[#d4c3a8]">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="font-semibold flex items-center gap-x-2">
+                                <i class="fa-solid fa-users text-[#d97757]"></i>
+                                <span>Your Party</span>
+                            </div>
+                            <div id="party-morale" class="text-sm px-3 py-1 bg-[#f4e9d8] rounded-full font-medium">Happy & Healthy</div>
+                        </div>
+                        
+                        <div id="party-list" class="space-y-2 text-sm">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Supplies -->
+                    <div class="wagon-card rounded-3xl p-6 border border-[#d4c3a8]">
+                        <div class="font-semibold flex items-center gap-x-2 mb-4">
+                            <i class="fa-solid fa-boxes text-[#d97757]"></i>
+                            <span>Supplies</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm" id="supplies-grid">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="lg:col-span-7">
+                    <div class="wagon-card rounded-3xl p-6 border border-[#d4c3a8] h-full">
+                        <div class="font-semibold mb-4 flex items-center gap-x-2">
+                            <i class="fa-solid fa-hand-point-right text-[#d97757]"></i>
+                            <span>What would you like to do today?</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button onclick="travelOnward()" 
+                                    class="pioneer-btn flex items-center gap-x-3 px-5 py-4 bg-white hover:bg-[#f8f1e3] border border-[#d4c3a8] rounded-2xl text-left">
+                                <i class="fa-solid fa-road text-2xl text-[#8b9a6e] w-8"></i>
+                                <div>
+                                    <div class="font-semibold">Travel Onward</div>
+                                    <div class="text-xs text-[#a38b6f]">Continue the journey • Use supplies</div>
+                                </div>
+                            </button>
+
+                            <button onclick="huntForFood()" 
+                                    class="pioneer-btn flex items-center gap-x-3 px-5 py-4 bg-white hover:bg-[#f8f1e3] border border-[#d4c3a8] rounded-2xl text-left">
+                                <i class="fa-solid fa-crosshairs text-2xl text-[#8b9a6e] w-8"></i>
+                                <div>
+                                    <div class="font-semibold">Hunt for Food</div>
+                                    <div class="text-xs text-[#a38b6f]">Spend bullets • Gain food</div>
+                                </div>
+                            </button>
+
+                            <button onclick="restParty()" 
+                                    class="pioneer-btn flex items-center gap-x-3 px-5 py-4 bg-white hover:bg-[#f8f1e3] border border-[#d4c3a8] rounded-2xl text-left">
+                                <i class="fa-solid fa-bed text-2xl text-[#8b9a6e] w-8"></i>
+                                <div>
+                                    <div class="font-semibold">Rest & Care</div>
+                                    <div class="text-xs text-[#a38b6f]">Recover health & morale</div>
+                                </div>
+                            </button>
+
+                            <button onclick="showTradeModal()" 
+                                    class="pioneer-btn flex items-center gap-x-3 px-5 py-4 bg-white hover:bg-[#f8f1e3] border border-[#d4c3a8] rounded-2xl text-left">
+                                <i class="fa-solid fa-store text-2xl text-[#8b9a6e] w-8"></i>
+                                <div>
+                                    <div class="font-semibold">Trade at Fort</div>
+                                    <div class="text-xs text-[#a38b6f]">Buy or sell supplies</div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Event Log / Journal -->
+                <div class="lg:col-span-12">
+                    <div class="wagon-card rounded-3xl p-6 border border-[#d4c3a8]">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="font-semibold flex items-center gap-x-2">
+                                <i class="fa-solid fa-book text-[#d97757]"></i>
+                                <span>Trail Journal</span>
+                            </div>
+                            <button onclick="clearLog()" class="text-xs px-3 py-1 text-[#a38b6f] hover:text-[#5c4636]">Clear</button>
+                        </div>
+                        <div id="event-log" class="event-log h-48 overflow-y-auto text-sm space-y-2 pr-2">
+                            <div class="text-[#a38b6f] italic">Your journey begins... Make your first choice above.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center py-8 text-xs text-[#a38b6f]">
+        Made with care by Melinda & Grok • Educational • Gentle • Fun
+    </footer>
+
+    <script>
+        // Game State
+        let gameState = {
+            day: 1,
+            miles: 0,
+            totalMiles: 2000,
+            supplies: {
+                food: 120,
+                bullets: 40,
+                clothing: 25,
+                medicine: 8,
+                money: 300
+            },
+            party: [
+                { name: "You (Leader)", health: 100, role: "leader" },
+                { name: "Mama", health: 95, role: "caregiver" },
+                { name: "Papa", health: 90, role: "provider" },
+                { name: "Little One", health: 100, role: "child" }
+            ],
+            morale: 85,
+            currentLandmark: "Starting Out",
+            log: []
+        };
+
+        function updateUI() {
+            // Progress
+            const progressPercent = Math.min(Math.floor((gameState.miles / gameState.totalMiles) * 100), 100);
+            document.getElementById('progress-bar').style.width = progressPercent + '%';
+            document.getElementById('progress-text').innerHTML = `Day ${gameState.day} • ${gameState.miles} miles`;
+            
+            // Next landmark (simple)
+            let next = "Independence Rock";
+            if (gameState.miles > 300) next = "Fort Laramie";
+            if (gameState.miles > 600) next = "South Pass";
+            if (gameState.miles > 900) next = "Fort Bridger";
+            if (gameState.miles > 1200) next = "Oregon City!";
+            document.getElementById('next-landmark').innerHTML = next;
+
+            // Party
+            const partyContainer = document.getElementById('party-list');
+            partyContainer.innerHTML = '';
+            gameState.party.forEach(member => {
+                const healthColor = member.health > 70 ? 'text-green-600' : member.health > 40 ? 'text-amber-600' : 'text-red-500';
+                const div = document.createElement('div');
+                div.className = 'flex justify-between items-center py-1';
+                div.innerHTML = `
+                    <span>${member.name}</span>
+                    <span class="font-mono text-xs ${healthColor}">${member.health}% <i class="fa-solid fa-heart"></i></span>
+                `;
+                partyContainer.appendChild(div);
+            });
+
+            // Morale
+            const moraleEl = document.getElementById('party-morale');
+            if (gameState.morale > 75) {
+                moraleEl.innerHTML = 'Happy & United';
+                moraleEl.className = 'text-sm px-3 py-1 bg-green-100 text-green-700 rounded-full font-medium';
+            } else if (gameState.morale > 50) {
+                moraleEl.innerHTML = 'Doing Okay';
+                moraleEl.className = 'text-sm px-3 py-1 bg-amber-100 text-amber-700 rounded-full font-medium';
+            } else {
+                moraleEl.innerHTML = 'Needs Care';
+                moraleEl.className = 'text-sm px-3 py-1 bg-red-100 text-red-700 rounded-full font-medium';
+            }
+
+            // Supplies
+            const suppliesContainer = document.getElementById('supplies-grid');
+            suppliesContainer.innerHTML = '';
+            const supplyIcons = {
+                food: 'fa-apple-alt',
+                bullets: 'fa-bomb',
+                clothing: 'fa-tshirt',
+                medicine: 'fa-medkit',
+                money: 'fa-coins'
+            };
+            Object.keys(gameState.supplies).forEach(key => {
+                const value = gameState.supplies[key];
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between text-sm';
+                div.innerHTML = `
+                    <div class="flex items-center gap-x-2">
+                        <i class="fa-solid ${supplyIcons[key]} text-[#8b9a6e]"></i>
+                        <span class="capitalize">${key}</span>
+                    </div>
+                    <span class="font-mono font-semibold">${value}</span>
+                `;
+                suppliesContainer.appendChild(div);
+            });
+        }
+
+        function addToLog(message, type = 'normal') {
+            const logContainer = document.getElementById('event-log');
+            const entry = document.createElement('div');
+            
+            let icon = 'fa-book';
+            let color = 'text-[#5c4636]';
+            
+            if (type === 'good') { icon = 'fa-smile'; color = 'text-green-600'; }
+            if (type === 'challenge') { icon = 'fa-cloud-rain'; color = 'text-amber-600'; }
+            if (type === 'important') { icon = 'fa-star'; color = 'text-[#d97757]'; }
+
+            entry.className = `flex gap-x-2 items-start ${color}`;
+            entry.innerHTML = `
+                <i class="fa-solid ${icon} mt-0.5"></i>
+                <span>${message}</span>
+            `;
+            logContainer.appendChild(entry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+            
+            gameState.log.push(message);
+        }
+
+        function startNewGame() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            
+            // Reset state
+            gameState = {
+                day: 1,
+                miles: 0,
+                totalMiles: 2000,
+                supplies: { food: 120, bullets: 40, clothing: 25, medicine: 8, money: 300 },
+                party: [
+                    { name: "You (Leader)", health: 100, role: "leader" },
+                    { name: "Mama", health: 95, role: "caregiver" },
+                    { name: "Papa", health: 90, role: "provider" },
+                    { name: "Little One", health: 100, role: "child" }
+                ],
+                morale: 85,
+                currentLandmark: "Starting Out",
+                log: []
+            };
+
+            const logContainer = document.getElementById('event-log');
+            logContainer.innerHTML = '';
+            
+            addToLog("You stand at the edge of the frontier. Your wagon is packed with hope and supplies. The trail awaits.", 'important');
+            addToLog("Remember: Take care of each other. Smart choices lead to safe arrival.", 'normal');
+            
+            updateUI();
+        }
+
+        function travelOnward() {
+            if (gameState.supplies.food < 10) {
+                addToLog("Not enough food to travel safely. Consider resting or hunting first.", 'challenge');
+                return;
+            }
+
+            // Consume supplies
+            gameState.supplies.food = Math.max(0, gameState.supplies.food - 12);
+            gameState.day++;
+            gameState.miles += Math.floor(Math.random() * 25) + 18; // 18-42 miles
+
+            // Simple random event
+            const events = [
+                { msg: "A gentle rain fell. Everyone stayed dry and the trail was easier. +5 morale", type: 'good', effect: () => gameState.morale = Math.min(100, gameState.morale + 5) },
+                { msg: "You spotted beautiful wildflowers. Little One picked some for the wagon. +3 morale", type: 'good', effect: () => gameState.morale = Math.min(100, gameState.morale + 3) },
+                { msg: "A small wheel needed fixing. It took time but everyone worked together. -8 food, +2 morale", type: 'normal', effect: () => { gameState.supplies.food = Math.max(0, gameState.supplies.food - 8); gameState.morale = Math.min(100, gameState.morale + 2); } },
+                { msg: "The sun was warm and kind today. Good progress made.", type: 'normal', effect: () => {} },
+                { msg: "You met friendly travelers heading the other way. They shared stories and a bit of medicine.", type: 'good', effect: () => { gameState.supplies.medicine = Math.min(20, gameState.supplies.medicine + 1); } }
+            ];
+            
+            const event = events[Math.floor(Math.random() * events.length)];
+            event.effect();
+            addToLog(event.msg, event.type);
+
+            // Check for landmark
+            if (gameState.miles >= 300 && gameState.currentLandmark === "Starting Out") {
+                gameState.currentLandmark = "Independence Rock";
+                addToLog("You reached Independence Rock! Many pioneers carved their names here. A moment of pride and reflection.", 'important');
+            }
+
+            // Gentle health tick
+            gameState.party.forEach(p => {
+                if (Math.random() < 0.15) p.health = Math.max(60, p.health - 3);
+            });
+
+            updateUI();
+            checkWinCondition();
+        }
+
+        function huntForFood() {
+            if (gameState.supplies.bullets < 5) {
+                addToLog("You need more bullets to hunt safely.", 'challenge');
+                return;
+            }
+
+            gameState.supplies.bullets -= 5;
+            const foodGained = Math.floor(Math.random() * 18) + 12; // 12-29
+            gameState.supplies.food = Math.min(200, gameState.supplies.food + foodGained);
+
+            addToLog(`You went hunting and brought back ${foodGained} units of food. The party is grateful!`, 'good');
+
+            // Small chance of nice bonus
+            if (Math.random() < 0.3) {
+                gameState.morale = Math.min(100, gameState.morale + 4);
+                addToLog("Everyone felt proud of the successful hunt. Morale improved.", 'good');
+            }
+
+            gameState.day++;
+            updateUI();
+        }
+
+        function restParty() {
+            gameState.supplies.food = Math.max(0, gameState.supplies.food - 6);
+            
+            gameState.party.forEach(p => {
+                p.health = Math.min(100, p.health + 8);
+            });
+            gameState.morale = Math.min(100, gameState.morale + 7);
+
+            addToLog("You took a full day to rest, mend clothes, and care for each other. Everyone feels much better.", 'good');
+            gameState.day++;
+            updateUI();
+        }
+
+        function showTradeModal() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black/40 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-3xl p-8 max-w-md w-full mx-4">
+                    <h3 class="heading-serif text-2xl mb-1">Trade at the Fort</h3>
+                    <p class="text-sm text-[#a38b6f] mb-6">Friendly traders are happy to exchange goods.</p>
+                    
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between items-center p-3 bg-[#f4e9d8] rounded-2xl">
+                            <span>Buy 20 Food (costs 15 money)</span>
+                            <button onclick="doTrade('buyFood', this)" class="px-4 py-1 bg-[#5c4636] text-white text-xs rounded-xl">Buy</button>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-[#f4e9d8] rounded-2xl">
+                            <span>Sell 10 Bullets (gain 12 money)</span>
+                            <button onclick="doTrade('sellBullets', this)" class="px-4 py-1 bg-[#5c4636] text-white text-xs rounded-xl">Sell</button>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-[#f4e9d8] rounded-2xl">
+                            <span>Buy Medicine (costs 25 money)</span>
+                            <button onclick="doTrade('buyMedicine', this)" class="px-4 py-1 bg-[#5c4636] text-white text-xs rounded-xl">Buy</button>
+                        </div>
+                    </div>
+
+                    <button onclick="this.closest('.fixed').remove()" 
+                            class="mt-6 w-full py-3 text-sm font-medium text-[#5c4636] hover:bg-[#f4e9d8] rounded-2xl border border-[#d4c3a8]">
+                        Close
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function doTrade(type, btn) {
+            if (type === 'buyFood') {
+                if (gameState.supplies.money >= 15) {
+                    gameState.supplies.money -= 15;
+                    gameState.supplies.food += 20;
+                    addToLog("Traded for more food. The wagon feels better stocked.", 'good');
+                } else {
+                    addToLog("Not enough money for that trade.", 'challenge');
+                }
+            } else if (type === 'sellBullets') {
+                if (gameState.supplies.bullets >= 10) {
+                    gameState.supplies.bullets -= 10;
+                    gameState.supplies.money += 12;
+                    addToLog("Sold some extra bullets. Money helps for the long road ahead.", 'good');
+                }
+            } else if (type === 'buyMedicine') {
+                if (gameState.supplies.money >= 25) {
+                    gameState.supplies.money -= 25;
+                    gameState.supplies.medicine += 3;
+                    addToLog("Bought extra medicine. Wise choice for the family's well-being.", 'good');
+                } else {
+                    addToLog("Not enough money right now.", 'challenge');
+                }
+            }
+            updateUI();
+            btn.closest('.fixed').remove();
+        }
+
+        function checkWinCondition() {
+            if (gameState.miles >= gameState.totalMiles) {
+                const logContainer = document.getElementById('event-log');
+                logContainer.innerHTML = '';
+                addToLog("You did it! Your wagon rolls into Oregon City. The journey was long, but you took care of each other every step of the way.", 'important');
+                addToLog("The land is beautiful. New beginnings await. Well done, brave pioneers.", 'good');
+                
+                setTimeout(() => {
+                    alert("Congratulations! You reached Oregon safely. Your gentle choices made all the difference. \n\nJourney complete in " + gameState.day + " days.");
+                }, 800);
+            }
+        }
+
+        function showHowToPlay() {
+            alert("How to Play (Gentle Version):\n\n• Travel Onward: Move forward, use food, and see what happens.\n• Hunt: Use bullets to bring back food for the party.\n• Rest: Spend a day recovering health and lifting spirits.\n• Trade: Buy or sell goods when at a fort.\n\nGoal: Reach Oregon City with your party healthy and supplies lasting.\n\nRemember: This is a gentle trail. Take care of your people and they'll take care of you.");
+        }
+
+        function resetGame() {
+            if (confirm("Start a brand new journey?")) {
+                location.reload();
+            }
+        }
+
+        // Keyboard support (nice touch)
+        document.addEventListener('keydown', function(e) {
+            if (document.getElementById('game-screen').classList.contains('hidden')) return;
+            if (e.key === '1') travelOnward();
+            if (e.key === '2') huntForFood();
+            if (e.key === '3') restParty();
+        });
+
+        // Boot message
+        console.log('%c[Grok Oregon Trail] Gentle pioneer game ready. Built with love for Melinda & Savannah.', 'color:#8b9a6e');
+    </script>
+</body>
+</html>
