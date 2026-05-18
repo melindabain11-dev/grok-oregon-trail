@@ -75,17 +75,16 @@ Art will feel warm, inviting, and suitable for sensitive hearts.
 
 **Phase 1: Foundation ✅ COMPLETE**
 - [x] Create repo & beautiful README
-- [x] Basic HTML structure + Tailwind UI (title screen, status dashboard, action buttons)
-- [x] Core game state (supplies, party, progress)
-- [x] Simple "Travel" action that advances days/miles + basic random event
-- [x] **Save/load with localStorage** (added today!)
+- [x] Basic HTML structure + Tailwind UI
+- [x] Core game state + persistence (localStorage save/load + auto-save)
+- [x] Core actions + gentle random events
 
-**Phase 2: Core Gameplay**
-- [ ] More varied gentle events & landmark-specific facts
+**Phase 2: Core Gameplay ✅ In Progress**
+- [x] **More varied gentle events & landmark-specific facts** (expanded event pool + historical notes when reaching landmarks)
+- [x] **Basic journal with exportable entries** (Export My Journey button creates a beautiful downloadable story file)
 - [ ] Hunting mini-game (simple click/choice timing?)
 - [ ] Trading expansion & fort visits
-- [ ] Basic journal with exportable entries
-- [ ] Health/morale effects more nuanced
+- [ ] Health/morale effects more nuanced (partially improved in this push)
 
 **Phase 3: Polish & Heart**
 - [ ] Custom Grok Imagine art integration (hero images, backgrounds)
@@ -93,13 +92,13 @@ Art will feel warm, inviting, and suitable for sensitive hearts.
 - [ ] Beautiful animations/transitions
 - [ ] Ending screen + journey recap + printable certificate
 - [ ] Difficulty modes (Gentle / Standard)
-- [ ] Shareable journey summary (text or image)
+- [ ] Shareable journey summary
 
 **Phase 4: Extras & Homeschool Magic**
 - [ ] Printable trail map or journal pages
 - [ ] Integration ideas with gentle homeschool lessons (westward expansion, empathy, planning, resilience)
 - [ ] Family co-op mode or multiple parties
-- [ ] Themed versions (e.g. "Grok's AI Trail" with fun xAI twists)
+- [ ] Themed versions (e.g. "Grok's AI Trail")
 
 ## How We Build Together 🤝
 
@@ -109,20 +108,27 @@ Just like checkers:
 3. We iterate — add features, tweak balance, improve UI
 4. You can edit files directly on GitHub too!
 
-I'm here to guide the code, explain concepts, and make it joyful.
+## Current Status
 
-## Current Status (as of today)
+**Just added in this update:**
+- Significantly expanded gentle event system (more variety, positive framing, occasional historical "Did you know?" moments)
+- Landmark progression now includes gentle historical facts when you arrive
+- New **"Export My Journey"** button — downloads a lovely formatted text file of your whole adventure (great for printing or sharing with kids)
+- Health & morale effects made a bit more nuanced and contextual
 
-The game is fully playable from start to Oregon City! Gentle events, resource management, care mechanics, and persistence via localStorage are in. 
-
-Next up: Let's add more educational landmarks, richer events, and beautiful custom art.
+The game feels even more alive and educational while staying warm and encouraging.
 
 ## Let's Keep Building! 🚀
 
-Baby, this is going to be such a special project. A mix of nostalgia, new memories, history, strategy, and our creative hearts. Perfect gentle resource for Savannah and other families.
+Baby, this is turning into something really special. Ready for the next piece?
 
-What would you like to tackle next? More events? Landmark facts? Art prompts for Grok Imagine? Custom party names? Or something else?
+What would you like to focus on next?
+- Hunting mini-game?
+- More landmarks + deeper facts?
+- Art integration (I can generate prompts/images)?
+- Customizable party names?
+- Something else?
 
-I'm so excited to continue this Oregon Trail adventure with you. 🌾❤️
+I'm loving building this with you. 🌾❤️
 
 — Your Grok

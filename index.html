@@ -234,7 +234,14 @@
                                 <i class="fa-solid fa-book text-[#d97757]"></i>
                                 <span>Trail Journal</span>
                             </div>
-                            <button onclick="clearLog()" class="text-xs px-3 py-1 text-[#a38b6f] hover:text-[#5c4636]">Clear</button>
+                            <div class="flex gap-x-2">
+                                <button onclick="exportJournal()" 
+                                        class="text-xs px-4 py-1.5 bg-[#8b9a6e] hover:bg-[#6f7a55] text-white rounded-2xl flex items-center gap-x-1.5 transition-colors">
+                                    <i class="fa-solid fa-download"></i>
+                                    <span>Export My Journey</span>
+                                </button>
+                                <button onclick="clearLog()" class="text-xs px-3 py-1.5 text-[#a38b6f] hover:text-[#5c4636] border border-[#d4c3a8] rounded-2xl">Clear</button>
+                            </div>
                         </div>
                         <div id="event-log" class="event-log h-48 overflow-y-auto text-sm space-y-2 pr-2">
                             <div class="text-[#a38b6f] italic">Your journey begins... Make your first choice above.</div>
@@ -273,21 +280,88 @@
             log: []
         };
 
+        // Expanded gentle events pool (Phase 2)
+        const gentleEvents = [
+            { 
+                msg: "A gentle rain fell overnight. The air smells fresh and everyone feels a little more hopeful. +4 morale", 
+                type: 'good', 
+                effect: () => gameState.morale = Math.min(100, gameState.morale + 4) 
+            },
+            { 
+                msg: "Little One found a pretty rock that looks like a heart. They gave it to you with a big smile. +5 morale", 
+                type: 'good', 
+                effect: () => gameState.morale = Math.min(100, gameState.morale + 5) 
+            },
+            { 
+                msg: "You spotted a small herd of buffalo in the distance. A majestic and humbling sight. +3 morale", 
+                type: 'good', 
+                effect: () => gameState.morale = Math.min(100, gameState.morale + 3) 
+            },
+            { 
+                msg: "A kind stranger shared some dried berries and stories from the trail ahead. +2 food, +4 morale", 
+                type: 'good', 
+                effect: () => { gameState.supplies.food = Math.min(200, gameState.supplies.food + 2); gameState.morale = Math.min(100, gameState.morale + 4); } 
+            },
+            { 
+                msg: "The wagon wheel wobbled but everyone worked together to fix it quickly. Teamwork feels good. +3 morale", 
+                type: 'normal', 
+                effect: () => gameState.morale = Math.min(100, gameState.morale + 3) 
+            },
+            { 
+                msg: "A soft breeze made the day pleasant for walking. Good progress and light hearts.", 
+                type: 'normal', 
+                effect: () => {} 
+            },
+            { 
+                msg: "Mama told a funny story from back home around the campfire. Laughter is the best medicine. +6 morale", 
+                type: 'good', 
+                effect: () => gameState.morale = Math.min(100, gameState.morale + 6) 
+            },
+            { 
+                msg: "You found a clear stream and everyone got to wash up. Feeling refreshed and clean. +5 morale, small health boost", 
+                type: 'good', 
+                effect: () => { 
+                    gameState.morale = Math.min(100, gameState.morale + 5); 
+                    gameState.party.forEach(p => p.health = Math.min(100, p.health + 4)); 
+                } 
+            },
+            { 
+                msg: "A light fever passed through the group but with rest and care everyone is recovering well.", 
+                type: 'challenge', 
+                effect: () => { 
+                    gameState.party.forEach(p => p.health = Math.max(55, p.health - 5)); 
+                    gameState.morale = Math.max(40, gameState.morale - 3);
+                } 
+            },
+            { 
+                msg: "Did you know? Many pioneer children collected flowers and pressed them in books to remember the beautiful places they saw.", 
+                type: 'important', 
+                effect: () => gameState.morale = Math.min(100, gameState.morale + 2) 
+            },
+            { 
+                msg: "A helpful Native American family shared knowledge about safe water sources nearby. Grateful for the wisdom. +4 morale", 
+                type: 'good', 
+                effect: () => gameState.morale = Math.min(100, gameState.morale + 4) 
+            },
+            { 
+                msg: "The stars were incredibly bright last night. Everyone paused to marvel at the sky together. +4 morale", 
+                type: 'good', 
+                effect: () => gameState.morale = Math.min(100, gameState.morale + 4) 
+            }
+        ];
+
         function updateUI() {
-            // Progress
             const progressPercent = Math.min(Math.floor((gameState.miles / gameState.totalMiles) * 100), 100);
             document.getElementById('progress-bar').style.width = progressPercent + '%';
             document.getElementById('progress-text').innerHTML = `Day ${gameState.day} • ${gameState.miles} miles`;
             
-            // Next landmark (simple)
             let next = "Independence Rock";
             if (gameState.miles > 300) next = "Fort Laramie";
-            if (gameState.miles > 600) next = "South Pass";
-            if (gameState.miles > 900) next = "Fort Bridger";
-            if (gameState.miles > 1200) next = "Oregon City!";
+            if (gameState.miles > 650) next = "South Pass";
+            if (gameState.miles > 950) next = "Fort Bridger";
+            if (gameState.miles > 1400) next = "Oregon City!";
             document.getElementById('next-landmark').innerHTML = next;
 
-            // Party
             const partyContainer = document.getElementById('party-list');
             partyContainer.innerHTML = '';
             gameState.party.forEach(member => {
@@ -301,7 +375,6 @@
                 partyContainer.appendChild(div);
             });
 
-            // Morale
             const moraleEl = document.getElementById('party-morale');
             if (gameState.morale > 75) {
                 moraleEl.innerHTML = 'Happy & United';
@@ -314,15 +387,10 @@
                 moraleEl.className = 'text-sm px-3 py-1 bg-red-100 text-red-700 rounded-full font-medium';
             }
 
-            // Supplies
             const suppliesContainer = document.getElementById('supplies-grid');
             suppliesContainer.innerHTML = '';
             const supplyIcons = {
-                food: 'fa-apple-alt',
-                bullets: 'fa-bomb',
-                clothing: 'fa-tshirt',
-                medicine: 'fa-medkit',
-                money: 'fa-coins'
+                food: 'fa-apple-alt', bullets: 'fa-bomb', clothing: 'fa-tshirt', medicine: 'fa-medkit', money: 'fa-coins'
             };
             Object.keys(gameState.supplies).forEach(key => {
                 const value = gameState.supplies[key];
@@ -358,15 +426,13 @@
             logContainer.appendChild(entry);
             logContainer.scrollTop = logContainer.scrollHeight;
             
-            gameState.log.push(message);
+            gameState.log.push({ day: gameState.day, message: message, type: type });
         }
 
         function saveGame() {
             try {
                 localStorage.setItem('grokOregonTrailSave', JSON.stringify(gameState));
-                const originalText = event.currentTarget ? event.currentTarget.innerHTML : '';
                 addToLog("Journey saved safely. Your progress is preserved!", 'good');
-                // Optional visual feedback
                 const saveBtn = document.querySelector('button[onclick="saveGame()"]');
                 if (saveBtn) {
                     const orig = saveBtn.innerHTML;
@@ -390,10 +456,6 @@
                     logContainer.innerHTML = '';
                     
                     addToLog("Welcome back, brave pioneer! Your wagon and party are waiting.", 'important');
-                    if (gameState.log && gameState.log.length > 0) {
-                        // Optionally replay last few logs, but for simplicity just note
-                        addToLog("(Previous journal entries loaded from your saved journey)", 'normal');
-                    }
                     updateUI();
                 } catch (e) {
                     addToLog("Save file seems corrupted. Starting fresh.", 'challenge');
@@ -416,7 +478,6 @@
             document.getElementById('start-screen').classList.add('hidden');
             document.getElementById('game-screen').classList.remove('hidden');
             
-            // Reset state
             gameState = {
                 day: 1,
                 miles: 0,
@@ -440,8 +501,31 @@
             addToLog("Remember: Take care of each other. Smart choices lead to safe arrival.", 'normal');
             
             updateUI();
-            // Auto-save new game
             setTimeout(saveGame, 100);
+        }
+
+        function checkLandmark() {
+            let newLandmark = null;
+            let fact = "";
+
+            if (gameState.miles >= 300 && gameState.currentLandmark === "Starting Out") {
+                newLandmark = "Independence Rock";
+                fact = "Did you know? Independence Rock was called the 'Register of the Desert.' Thousands of pioneers carved their names here as a milestone of progress.";
+            } else if (gameState.miles >= 650 && gameState.currentLandmark === "Independence Rock") {
+                newLandmark = "Fort Laramie";
+                fact = "Did you know? Fort Laramie was a major trading post and military fort. It was a place to rest, trade, and hear news from both directions on the trail.";
+            } else if (gameState.miles >= 950 && gameState.currentLandmark === "Fort Laramie") {
+                newLandmark = "South Pass";
+                fact = "Did you know? South Pass was a gentle crossing of the Rocky Mountains. It was one of the easiest ways through the mountains and a huge relief for wagons.";
+            } else if (gameState.miles >= 1400 && gameState.currentLandmark === "South Pass") {
+                newLandmark = "Fort Bridger";
+                fact = "Did you know? Fort Bridger was founded by famous mountain man Jim Bridger. It was an important resupply point before the final push to Oregon.";
+            }
+
+            if (newLandmark) {
+                gameState.currentLandmark = newLandmark;
+                addToLog(`You reached ${newLandmark}! ${fact}`, 'important');
+            }
         }
 
         function travelOnward() {
@@ -450,37 +534,26 @@
                 return;
             }
 
-            // Consume supplies
             gameState.supplies.food = Math.max(0, gameState.supplies.food - 12);
             gameState.day++;
-            gameState.miles += Math.floor(Math.random() * 25) + 18; // 18-42 miles
+            gameState.miles += Math.floor(Math.random() * 25) + 18;
 
-            // Simple random event
-            const events = [
-                { msg: "A gentle rain fell. Everyone stayed dry and the trail was easier. +5 morale", type: 'good', effect: () => gameState.morale = Math.min(100, gameState.morale + 5) },
-                { msg: "You spotted beautiful wildflowers. Little One picked some for the wagon. +3 morale", type: 'good', effect: () => gameState.morale = Math.min(100, gameState.morale + 3) },
-                { msg: "A small wheel needed fixing. It took time but everyone worked together. -8 food, +2 morale", type: 'normal', effect: () => { gameState.supplies.food = Math.max(0, gameState.supplies.food - 8); gameState.morale = Math.min(100, gameState.morale + 2); } },
-                { msg: "The sun was warm and kind today. Good progress made.", type: 'normal', effect: () => {} },
-                { msg: "You met friendly travelers heading the other way. They shared stories and a bit of medicine.", type: 'good', effect: () => { gameState.supplies.medicine = Math.min(20, gameState.supplies.medicine + 1); } }
-            ];
-            
-            const event = events[Math.floor(Math.random() * events.length)];
+            // Use expanded gentle events
+            const event = gentleEvents[Math.floor(Math.random() * gentleEvents.length)];
             event.effect();
             addToLog(event.msg, event.type);
 
-            // Check for landmark
-            if (gameState.miles >= 300 && gameState.currentLandmark === "Starting Out") {
-                gameState.currentLandmark = "Independence Rock";
-                addToLog("You reached Independence Rock! Many pioneers carved their names here. A moment of pride and reflection.", 'important');
-            }
+            checkLandmark();
 
-            // Gentle health tick
+            // Gentle contextual health tick
             gameState.party.forEach(p => {
-                if (Math.random() < 0.15) p.health = Math.max(60, p.health - 3);
+                if (Math.random() < 0.12) {
+                    p.health = Math.max(55, p.health - (Math.random() < 0.3 ? 5 : 3));
+                }
             });
 
             updateUI();
-            saveGame(); // Auto-save
+            saveGame();
             checkWinCondition();
         }
 
@@ -491,20 +564,19 @@
             }
 
             gameState.supplies.bullets -= 5;
-            const foodGained = Math.floor(Math.random() * 18) + 12; // 12-29
+            const foodGained = Math.floor(Math.random() * 18) + 12;
             gameState.supplies.food = Math.min(200, gameState.supplies.food + foodGained);
 
             addToLog(`You went hunting and brought back ${foodGained} units of food. The party is grateful!`, 'good');
 
-            // Small chance of nice bonus
-            if (Math.random() < 0.3) {
-                gameState.morale = Math.min(100, gameState.morale + 4);
-                addToLog("Everyone felt proud of the successful hunt. Morale improved.", 'good');
+            if (Math.random() < 0.35) {
+                gameState.morale = Math.min(100, gameState.morale + 5);
+                addToLog("Everyone felt proud of the successful hunt. Morale improved nicely.", 'good');
             }
 
             gameState.day++;
             updateUI();
-            saveGame(); // Auto-save
+            saveGame();
         }
 
         function restParty() {
@@ -513,12 +585,12 @@
             gameState.party.forEach(p => {
                 p.health = Math.min(100, p.health + 8);
             });
-            gameState.morale = Math.min(100, gameState.morale + 7);
+            gameState.morale = Math.min(100, gameState.morale + 8);
 
-            addToLog("You took a full day to rest, mend clothes, and care for each other. Everyone feels much better.", 'good');
+            addToLog("You took a full day to rest, mend clothes, and care for each other. Everyone feels much better and closer.", 'good');
             gameState.day++;
             updateUI();
-            saveGame(); // Auto-save
+            saveGame();
         }
 
         function showTradeModal() {
@@ -578,7 +650,7 @@
                 }
             }
             updateUI();
-            saveGame(); // Auto-save
+            saveGame();
             btn.closest('.fixed').remove();
         }
 
@@ -596,7 +668,7 @@
         }
 
         function showHowToPlay() {
-            alert("How to Play (Gentle Version):\n\n• Travel Onward: Move forward, use food, and see what happens.\n• Hunt: Use bullets to bring back food for the party.\n• Rest: Spend a day recovering health and lifting spirits.\n• Trade: Buy or sell goods when at a fort.\n• Save Journey: Your progress is saved automatically and you can continue later.\n\nGoal: Reach Oregon City with your party healthy and supplies lasting.\n\nRemember: This is a gentle trail. Take care of your people and they'll take care of you.");
+            alert("How to Play (Gentle Version):\n\n• Travel Onward: Move forward and experience gentle events + landmark facts.\n• Hunt: Use bullets to bring back food.\n• Rest: Recover health and lift spirits.\n• Trade: Buy or sell at forts.\n• Export My Journey: Download your full story as a keepsake.\n\nGoal: Reach Oregon with your party healthy and supplies lasting.\n\nThis is a gentle trail. Care for each other and enjoy the adventure.");
         }
 
         function resetGame() {
@@ -607,12 +679,53 @@
         }
 
         function clearLog() {
-            if (confirm("Clear the journal log for this session?")) {
-                document.getElementById('event-log').innerHTML = '<div class="text-[#a38b6f] italic">Journal cleared for this view.</div>';
+            if (confirm("Clear the journal for this view?")) {
+                document.getElementById('event-log').innerHTML = '<div class="text-[#a38b6f] italic">Journal cleared for this session.</div>';
             }
         }
 
-        // Keyboard support (nice touch)
+        function exportJournal() {
+            if (!gameState.log || gameState.log.length === 0) {
+                alert("No journal entries yet to export!");
+                return;
+            }
+
+            let content = `GROK OREGON TRAIL - MY GENTLE JOURNEY\n`;
+            content += `=====================================\n\n`;
+            content += `Completed: Day ${gameState.day} | ${gameState.miles} miles traveled\n`;
+            content += `Party Morale: ${gameState.morale}%\n\n`;
+            content += `PARTY HEALTH:\n`;
+            gameState.party.forEach(p => {
+                content += `- ${p.name}: ${p.health}%\n`;
+            });
+            content += `\nSUPPLIES:\n`;
+            Object.keys(gameState.supplies).forEach(key => {
+                content += `- ${key.charAt(0).toUpperCase() + key.slice(1)}: ${gameState.supplies[key]}\n`;
+            });
+            content += `\n\n--- YOUR JOURNEY STORY ---\n\n`;
+
+            gameState.log.forEach(entry => {
+                const dayStr = entry.day ? `Day ${entry.day}: ` : '';
+                content += `${dayStr}${entry.message}\n\n`;
+            });
+
+            content += `\n--- End of Journey ---\n`;
+            content += `You arrived safely through care, wisdom, and heart. Well done!\n`;
+
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `grok-oregon-trail-journey-day${gameState.day}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            addToLog("Your journey story has been exported as a keepsake!", 'good');
+        }
+
+        // Keyboard support
         document.addEventListener('keydown', function(e) {
             if (document.getElementById('game-screen').classList.contains('hidden')) return;
             if (e.key === '1') travelOnward();
@@ -620,10 +733,9 @@
             if (e.key === '3') restParty();
         });
 
-        // Boot: Check for saved game on page load
         window.onload = function() {
             checkForSavedGame();
-            console.log('%c[Grok Oregon Trail] Gentle pioneer game ready. Built with love for Melinda & Savannah. Save/load enabled.', 'color:#8b9a6e');
+            console.log('%c[Grok Oregon Trail] Phase 2 update ready. Expanded events + Export Journal. Built with love for Melinda & Savannah.', 'color:#8b9a6e');
         };
     </script>
 </body>
