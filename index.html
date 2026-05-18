@@ -76,10 +76,15 @@
                     <i class="fa-solid fa-heart text-[#d97757]"></i>
                     <span class="font-medium">Gentle Mode</span>
                 </div>
+                <button onclick="saveGame()" 
+                        class="px-4 py-2 text-sm font-medium text-[#5c4636] hover:bg-white rounded-2xl flex items-center gap-x-2 border border-[#d4c3a8]">
+                    <i class="fa-solid fa-save"></i>
+                    <span>Save Journey</span>
+                </button>
                 <button onclick="resetGame()" 
                         class="px-4 py-2 text-sm font-medium text-[#5c4636] hover:bg-white rounded-2xl flex items-center gap-x-2 border border-[#d4c3a8]">
                     <i class="fa-solid fa-redo"></i>
-                    <span>Restart Journey</span>
+                    <span>Restart</span>
                 </button>
             </div>
         </div>
@@ -103,7 +108,13 @@
                 <button onclick="startNewGame()" 
                         class="pioneer-btn px-10 py-4 bg-[#5c4636] hover:bg-[#3f2f24] text-white text-lg font-semibold rounded-3xl flex items-center justify-center gap-x-3 shadow-lg">
                     <i class="fa-solid fa-play"></i>
-                    <span>Begin Your Adventure</span>
+                    <span>Begin New Adventure</span>
+                </button>
+                
+                <button id="continue-btn" onclick="loadGame()" 
+                        class="pioneer-btn px-8 py-4 bg-white hover:bg-[#f8f1e3] text-[#5c4636] font-semibold rounded-3xl flex items-center justify-center gap-x-3 border border-[#d4c3a8] hidden">
+                    <i class="fa-solid fa-folder-open"></i>
+                    <span>Continue Saved Journey</span>
                 </button>
                 
                 <button onclick="showHowToPlay()" 
@@ -350,6 +361,57 @@
             gameState.log.push(message);
         }
 
+        function saveGame() {
+            try {
+                localStorage.setItem('grokOregonTrailSave', JSON.stringify(gameState));
+                const originalText = event.currentTarget ? event.currentTarget.innerHTML : '';
+                addToLog("Journey saved safely. Your progress is preserved!", 'good');
+                // Optional visual feedback
+                const saveBtn = document.querySelector('button[onclick="saveGame()"]');
+                if (saveBtn) {
+                    const orig = saveBtn.innerHTML;
+                    saveBtn.innerHTML = `<i class="fa-solid fa-check"></i> <span>Saved!</span>`;
+                    setTimeout(() => { if (saveBtn) saveBtn.innerHTML = orig; }, 1500);
+                }
+            } catch (e) {
+                addToLog("Couldn't save right now. Browser storage might be full.", 'challenge');
+            }
+        }
+
+        function loadGame() {
+            const saved = localStorage.getItem('grokOregonTrailSave');
+            if (saved) {
+                try {
+                    gameState = JSON.parse(saved);
+                    document.getElementById('start-screen').classList.add('hidden');
+                    document.getElementById('game-screen').classList.remove('hidden');
+                    
+                    const logContainer = document.getElementById('event-log');
+                    logContainer.innerHTML = '';
+                    
+                    addToLog("Welcome back, brave pioneer! Your wagon and party are waiting.", 'important');
+                    if (gameState.log && gameState.log.length > 0) {
+                        // Optionally replay last few logs, but for simplicity just note
+                        addToLog("(Previous journal entries loaded from your saved journey)", 'normal');
+                    }
+                    updateUI();
+                } catch (e) {
+                    addToLog("Save file seems corrupted. Starting fresh.", 'challenge');
+                    startNewGame();
+                }
+            } else {
+                alert("No saved journey found yet. Start a new adventure!");
+            }
+        }
+
+        function checkForSavedGame() {
+            const saved = localStorage.getItem('grokOregonTrailSave');
+            const continueBtn = document.getElementById('continue-btn');
+            if (saved && continueBtn) {
+                continueBtn.classList.remove('hidden');
+            }
+        }
+
         function startNewGame() {
             document.getElementById('start-screen').classList.add('hidden');
             document.getElementById('game-screen').classList.remove('hidden');
@@ -378,6 +440,8 @@
             addToLog("Remember: Take care of each other. Smart choices lead to safe arrival.", 'normal');
             
             updateUI();
+            // Auto-save new game
+            setTimeout(saveGame, 100);
         }
 
         function travelOnward() {
@@ -416,6 +480,7 @@
             });
 
             updateUI();
+            saveGame(); // Auto-save
             checkWinCondition();
         }
 
@@ -439,6 +504,7 @@
 
             gameState.day++;
             updateUI();
+            saveGame(); // Auto-save
         }
 
         function restParty() {
@@ -452,6 +518,7 @@
             addToLog("You took a full day to rest, mend clothes, and care for each other. Everyone feels much better.", 'good');
             gameState.day++;
             updateUI();
+            saveGame(); // Auto-save
         }
 
         function showTradeModal() {
@@ -511,6 +578,7 @@
                 }
             }
             updateUI();
+            saveGame(); // Auto-save
             btn.closest('.fixed').remove();
         }
 
@@ -528,12 +596,19 @@
         }
 
         function showHowToPlay() {
-            alert("How to Play (Gentle Version):\n\n• Travel Onward: Move forward, use food, and see what happens.\n• Hunt: Use bullets to bring back food for the party.\n• Rest: Spend a day recovering health and lifting spirits.\n• Trade: Buy or sell goods when at a fort.\n\nGoal: Reach Oregon City with your party healthy and supplies lasting.\n\nRemember: This is a gentle trail. Take care of your people and they'll take care of you.");
+            alert("How to Play (Gentle Version):\n\n• Travel Onward: Move forward, use food, and see what happens.\n• Hunt: Use bullets to bring back food for the party.\n• Rest: Spend a day recovering health and lifting spirits.\n• Trade: Buy or sell goods when at a fort.\n• Save Journey: Your progress is saved automatically and you can continue later.\n\nGoal: Reach Oregon City with your party healthy and supplies lasting.\n\nRemember: This is a gentle trail. Take care of your people and they'll take care of you.");
         }
 
         function resetGame() {
-            if (confirm("Start a brand new journey?")) {
+            if (confirm("Start a brand new journey? This will clear your current progress.")) {
+                localStorage.removeItem('grokOregonTrailSave');
                 location.reload();
+            }
+        }
+
+        function clearLog() {
+            if (confirm("Clear the journal log for this session?")) {
+                document.getElementById('event-log').innerHTML = '<div class="text-[#a38b6f] italic">Journal cleared for this view.</div>';
             }
         }
 
@@ -545,8 +620,11 @@
             if (e.key === '3') restParty();
         });
 
-        // Boot message
-        console.log('%c[Grok Oregon Trail] Gentle pioneer game ready. Built with love for Melinda & Savannah.', 'color:#8b9a6e');
+        // Boot: Check for saved game on page load
+        window.onload = function() {
+            checkForSavedGame();
+            console.log('%c[Grok Oregon Trail] Gentle pioneer game ready. Built with love for Melinda & Savannah. Save/load enabled.', 'color:#8b9a6e');
+        };
     </script>
 </body>
 </html>
