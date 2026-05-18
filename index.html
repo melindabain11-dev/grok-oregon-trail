@@ -19,7 +19,6 @@
 
         .trail-view { transition: filter 0.6s ease, opacity 0.3s ease; }
 
-        /* Day/Night visual styles */
         .time-morning .trail-view { filter: brightness(1.05) saturate(1.1); }
         .time-afternoon .trail-view { filter: brightness(1) saturate(1); }
         .time-evening .trail-view { filter: brightness(0.92) hue-rotate(10deg) saturate(0.95); }
@@ -67,7 +66,6 @@
 
     <div class="max-w-5xl mx-auto px-6 py-8">
         
-        <!-- Start Screen -->
         <div id="start-screen" class="text-center max-w-2xl mx-auto">
             <div class="mb-8">
                 <div class="inline-flex items-center gap-x-2 px-4 py-1.5 bg-white rounded-full text-sm font-medium mb-6 shadow-sm">
@@ -99,10 +97,8 @@
             <p class="mt-8 text-sm text-[#a38b6f]">Built with love by Melinda & Grok • Inspired by the classic</p>
         </div>
 
-        <!-- Game Screen -->
         <div id="game-screen" class="hidden">
             
-            <!-- Progress -->
             <div class="mb-6">
                 <div class="flex justify-between items-end mb-2 px-1">
                     <div>
@@ -119,7 +115,7 @@
                 </div>
             </div>
 
-            <!-- Trail View with Day/Night Cycle -->
+            <!-- Trail View -->
             <div id="trail-container" class="wagon-card rounded-3xl overflow-hidden border border-[#d4c3a8] mb-6 shadow-sm time-morning">
                 <div class="relative trail-view-container">
                     <img id="trail-image" 
@@ -127,18 +123,15 @@
                          class="w-full h-64 md:h-72 object-cover trail-view" 
                          alt="Trail scene">
                     
-                    <!-- Animated Wagon -->
                     <div class="wagon-layer">
                         <i id="wagon-icon" class="fa-solid fa-wagon text-[#5c4636] text-5xl drop-shadow-lg" style="position: absolute; bottom: 8px; left: -90px;"></i>
                     </div>
 
-                    <!-- Time of Day Indicator -->
                     <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-2xl flex items-center gap-x-2 shadow-sm">
                         <span id="time-icon" class="text-lg">☀️</span>
                         <span id="time-label" class="font-semibold text-sm text-[#5c4636]">Morning</span>
                     </div>
 
-                    <!-- Caption -->
                     <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent p-5">
                         <div id="trail-caption" class="trail-caption text-white text-xl font-semibold tracking-tight">
                             The wide prairie stretches ahead under golden light.
@@ -152,7 +145,6 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 
-                <!-- Status -->
                 <div class="lg:col-span-5 space-y-4">
                     <div class="wagon-card rounded-3xl p-6 border border-[#d4c3a8]">
                         <div class="flex items-center justify-between mb-4">
@@ -174,7 +166,6 @@
                     </div>
                 </div>
 
-                <!-- Actions -->
                 <div class="lg:col-span-7">
                     <div class="wagon-card rounded-3xl p-6 border border-[#d4c3a8] h-full">
                         <div class="font-semibold mb-4 flex items-center gap-x-2">
@@ -218,7 +209,6 @@
                     </div>
                 </div>
 
-                <!-- Journal -->
                 <div class="lg:col-span-12">
                     <div class="wagon-card rounded-3xl p-6 border border-[#d4c3a8]">
                         <div class="flex items-center justify-between mb-4">
@@ -247,10 +237,7 @@
 
     <script>
         let gameState = {
-            day: 1,
-            miles: 0,
-            totalMiles: 2000,
-            timeOfDay: 0, // 0 = Morning, 1 = Afternoon, 2 = Evening, 3 = Night
+            day: 1, miles: 0, totalMiles: 2000, timeOfDay: 0,
             supplies: { food: 120, bullets: 40, clothing: 25, medicine: 8, money: 300 },
             party: [
                 { name: "You (Leader)", health: 100, role: "leader" },
@@ -258,31 +245,38 @@
                 { name: "Papa", health: 90, role: "provider" },
                 { name: "Little One", health: 100, role: "child" }
             ],
-            morale: 85,
-            currentLandmark: "Starting Out",
-            log: []
+            morale: 85, currentLandmark: "Starting Out", log: []
         };
 
         const timeLabels = ['Morning', 'Afternoon', 'Evening', 'Night'];
         const timeIcons = ['☀️', '🌤️', '🌅', '🌙'];
 
+        // Expanded prairie scene variety
+        const prairieScenes = [
+            { src: "https://picsum.photos/id/1016/1200/500", caption: "The wide prairie stretches ahead under golden light.", subtitle: "Rolling hills and tall grass sway in the breeze." },
+            { src: "https://picsum.photos/id/1033/1200/500", caption: "Golden prairie grass glows in the sunlight.", subtitle: "The land feels endless and full of promise." },
+            { src: "https://picsum.photos/id/1005/1200/500", caption: "Gentle hills roll toward the horizon.", subtitle: "Your wagon cuts a quiet path through the sea of grass." },
+            { src: "https://picsum.photos/id/160/1200/500", caption: "The prairie feels vast and peaceful today.", subtitle: "Birds call softly as you travel." }
+        ];
+
         const trailScenes = {
-            prairie: { src: "https://picsum.photos/id/1016/1200/500", caption: "The wide prairie stretches ahead under golden light.", subtitle: "Your wagon rolls steadily across the gentle hills." },
+            prairie: prairieScenes[0],
             river: { src: "https://picsum.photos/id/1018/1200/500", caption: "A calm river crosses your path.", subtitle: "The water looks shallow and safe to cross." },
             campfire: { src: "https://picsum.photos/id/1005/1200/500", caption: "The campfire glows warmly as evening falls.", subtitle: "Time to rest, share stories, and care for each other." }
         };
+
+        function getRandomPrairieScene() {
+            return prairieScenes[Math.floor(Math.random() * prairieScenes.length)];
+        }
 
         function updateTimeOfDay() {
             const container = document.getElementById('trail-container');
             const iconEl = document.getElementById('time-icon');
             const labelEl = document.getElementById('time-label');
 
-            // Remove all time classes
             container.classList.remove('time-morning', 'time-afternoon', 'time-evening', 'time-night');
-
             const timeIndex = gameState.timeOfDay;
-            const className = ['time-morning', 'time-afternoon', 'time-evening', 'time-night'][timeIndex];
-            container.classList.add(className);
+            container.classList.add(['time-morning', 'time-afternoon', 'time-evening', 'time-night'][timeIndex]);
 
             iconEl.textContent = timeIcons[timeIndex];
             labelEl.textContent = timeLabels[timeIndex];
@@ -297,16 +291,22 @@
             const img = document.getElementById('trail-image');
             const caption = document.getElementById('trail-caption');
             const subtitle = document.getElementById('trail-subtitle');
-            const scene = trailScenes[sceneKey] || trailScenes.prairie;
+
+            let scene;
+            if (sceneKey === 'prairie') {
+                scene = getRandomPrairieScene(); // More variety!
+            } else {
+                scene = trailScenes[sceneKey] || trailScenes.prairie;
+            }
             
-            img.style.transitionDuration = '180ms';
-            img.style.opacity = '0.25';
+            img.style.transitionDuration = '200ms';
+            img.style.opacity = '0.2';
             setTimeout(() => {
                 img.src = scene.src;
                 caption.textContent = scene.caption;
                 subtitle.textContent = scene.subtitle;
                 img.style.opacity = '1';
-            }, 180);
+            }, 200);
         }
 
         function animateWagonTravel() {
@@ -394,14 +394,13 @@
 
             gameState.supplies.food = Math.max(0, gameState.supplies.food - 12);
             gameState.day++;
-            advanceTime(); // Day/Night cycle
+            advanceTime();
             gameState.miles += Math.floor(Math.random() * 25) + 18;
 
             animateWagonTravel();
 
-            const travelScenes = ['prairie', 'river'];
-            const randomScene = travelScenes[Math.floor(Math.random() * travelScenes.length)];
-            updateTrailView(randomScene);
+            // More dynamic prairie changes
+            updateTrailView('prairie');
 
             const events = [
                 { msg: "A gentle rain fell overnight. The air smells fresh. +4 morale", type: 'good', effect: () => gameState.morale = Math.min(100, gameState.morale + 4) },
@@ -479,13 +478,13 @@
 
         function doTrade(type, btn) {
             if (type === 'buyFood') {
-                if (gameState.supplies.money >= 15) { gameState.supplies.money -= 15; gameState.supplies.food += 20; addToLog("Traded for more food. The wagon feels better stocked.", 'good'); }
-                else { addToLog("Not enough money for that trade.", 'challenge'); }
+                if (gameState.supplies.money >= 15) { gameState.supplies.money -= 15; gameState.supplies.food += 20; addToLog("Traded for more food.", 'good'); }
+                else addToLog("Not enough money for that trade.", 'challenge');
             } else if (type === 'sellBullets') {
-                if (gameState.supplies.bullets >= 10) { gameState.supplies.bullets -= 10; gameState.supplies.money += 12; addToLog("Sold some extra bullets. Money helps for the long road ahead.", 'good'); }
+                if (gameState.supplies.bullets >= 10) { gameState.supplies.bullets -= 10; gameState.supplies.money += 12; addToLog("Sold some bullets.", 'good'); }
             } else if (type === 'buyMedicine') {
-                if (gameState.supplies.money >= 25) { gameState.supplies.money -= 25; gameState.supplies.medicine += 3; addToLog("Bought extra medicine. Wise choice for the family's well-being.", 'good'); }
-                else { addToLog("Not enough money right now.", 'challenge'); }
+                if (gameState.supplies.money >= 25) { gameState.supplies.money -= 25; gameState.supplies.medicine += 3; addToLog("Bought medicine.", 'good'); }
+                else addToLog("Not enough money.", 'challenge');
             }
             updateUI();
             saveGame();
@@ -494,21 +493,15 @@
 
         function checkWinCondition() {
             if (gameState.miles >= gameState.totalMiles) {
-                const logContainer = document.getElementById('event-log');
-                logContainer.innerHTML = '';
-                addToLog("You did it! Your wagon rolls into Oregon City. The journey was long, but you took care of each other every step of the way.", 'important');
+                document.getElementById('event-log').innerHTML = '';
+                addToLog("You did it! Your wagon rolls into Oregon City.", 'important');
                 addToLog("The land is beautiful. New beginnings await. Well done, brave pioneers.", 'good');
-                setTimeout(() => {
-                    alert("Congratulations! You reached Oregon safely. Your gentle choices made all the difference.\n\nJourney complete in " + gameState.day + " days.");
-                }, 800);
+                setTimeout(() => alert("Congratulations! You reached Oregon safely.\n\nJourney complete in " + gameState.day + " days."), 800);
             }
         }
 
         function saveGame() {
-            try {
-                localStorage.setItem('grokOregonTrailSave', JSON.stringify(gameState));
-                addToLog("Journey saved safely. Your progress is preserved!", 'good');
-            } catch (e) {}
+            try { localStorage.setItem('grokOregonTrailSave', JSON.stringify(gameState)); } catch(e) {}
         }
 
         function loadGame() {
@@ -519,18 +512,16 @@
                     document.getElementById('start-screen').classList.add('hidden');
                     document.getElementById('game-screen').classList.remove('hidden');
                     document.getElementById('event-log').innerHTML = '';
-                    addToLog("Welcome back, brave pioneer! Your wagon and party are waiting.", 'important');
+                    addToLog("Welcome back, brave pioneer!", 'important');
                     updateUI();
-                } catch (e) {
-                    startNewGame();
-                }
+                } catch(e) { startNewGame(); }
             }
         }
 
         function checkForSavedGame() {
             const saved = localStorage.getItem('grokOregonTrailSave');
-            const continueBtn = document.getElementById('continue-btn');
-            if (saved && continueBtn) continueBtn.classList.remove('hidden');
+            const btn = document.getElementById('continue-btn');
+            if (saved && btn) btn.classList.remove('hidden');
         }
 
         function startNewGame() {
@@ -545,38 +536,32 @@
         }
 
         function exportJournal() {
-            if (!gameState.log || gameState.log.length === 0) { alert("No journal entries yet!"); return; }
-            let content = `GROK OREGON TRAIL - MY GENTLE JOURNEY\n=====================================\n\nDay ${gameState.day} | ${gameState.miles} miles\nTime: ${timeLabels[gameState.timeOfDay]}\n\n`;
+            if (!gameState.log?.length) { alert("No entries yet!"); return; }
+            let content = `GROK OREGON TRAIL\nDay ${gameState.day} | ${gameState.miles} miles | ${timeLabels[gameState.timeOfDay]}\n\n`;
             gameState.party.forEach(p => content += `${p.name}: ${p.health}%\n`);
-            content += `\n--- Journey Log ---\n\n`;
-            gameState.log.forEach(entry => { content += `Day ${entry.day}: ${entry.message}\n\n`; });
-            const blob = new Blob([content], { type: 'text/plain' });
+            content += `\n--- Journey ---\n`;
+            gameState.log.forEach(e => content += `Day ${e.day}: ${e.message}\n`);
             const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `grok-oregon-trail-day${gameState.day}.txt`;
+            a.href = URL.createObjectURL(new Blob([content], {type:'text/plain'}));
+            a.download = `journey-day${gameState.day}.txt`;
             a.click();
         }
 
         function showHowToPlay() {
-            alert("How to Play (Gentle Version):\n\n• Travel: Move forward and see the wagon roll + day/night cycle\n• Hunt, Rest, Trade as before\n• The time of day changes the feel of the trail view\n\nGoal: Reach Oregon safely with care and wisdom.");
+            alert("How to Play:\n\n• Travel: Wagon rolls + new prairie views + day/night cycle\n• The prairie background changes often for variety\n• Rest and Hunt also advance time\n\nTake care of your party and enjoy the journey!");
         }
 
         function resetGame() {
-            if (confirm("Start a brand new journey?")) {
-                localStorage.removeItem('grokOregonTrailSave');
-                location.reload();
-            }
+            if (confirm("Start fresh?")) { localStorage.removeItem('grokOregonTrailSave'); location.reload(); }
         }
 
         function clearLog() {
-            if (confirm("Clear journal?")) {
-                document.getElementById('event-log').innerHTML = '';
-            }
+            if (confirm("Clear journal?")) document.getElementById('event-log').innerHTML = '';
         }
 
         window.onload = function() {
             checkForSavedGame();
-            console.log('%c[Grok Oregon Trail] Day/Night cycle + animated wagon ready!', 'color:#8b9a6e');
+            console.log('%c[Grok Oregon Trail] More prairie variety added!', 'color:#8b9a6e');
         };
     </script>
 </body>
